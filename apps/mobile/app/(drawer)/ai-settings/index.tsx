@@ -2,6 +2,7 @@ import { AISetupForm } from "@/components/ai-setup-form";
 import { SubscriptionSection } from "@/components/subscription-section";
 import { useLingui } from "@lingui/react/macro";
 import { useRouter } from "expo-router";
+import { useHeaderHeight } from "@react-navigation/elements";
 import "expo-sqlite/localStorage/install";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, ScrollView, Text, View } from "react-native";
@@ -9,6 +10,7 @@ import { Linking, ScrollView, Text, View } from "react-native";
 export default function AISettingsScreen() {
   let { t } = useLingui();
   let router = useRouter();
+  let headerHeight = useHeaderHeight();
   let [hasUserKey, setHasUserKey] = useState(false);
 
   let checkKeyStatus = useCallback(() => {
@@ -30,9 +32,9 @@ export default function AISettingsScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-background px-5 pt-4"
+      className="flex-1 bg-background px-5"
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingBottom: 40 }}
+      contentContainerStyle={{ paddingTop: headerHeight + 16, paddingBottom: 40 }}
       testID="aiSettingsScreen"
     >
       <SubscriptionSection onSubscribe={openPaywall} onManage={openManagementUrl} />
