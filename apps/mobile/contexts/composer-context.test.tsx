@@ -178,3 +178,31 @@ test("sending scrolls once to land the typing indicator, and the reply leaves th
 
   expect(scrollToEnd).toHaveBeenCalledTimes(1);
 });
+
+test("a reply that lands before the typing indicator still lands the send scroll once", async () => {
+  jest.useFakeTimers();
+  __setPlantIntelligenceForTests(
+    createFakeIntelligence({
+      chatResponse: { ok: false, failure: { kind: "no-config", message: "" } },
+    })
+  );
+  let scrollToEnd = jest.fn();
+  let { result } = renderHook(() => ({ composer: useComposer(), messageList: useMessageList() }), {
+    wrapper,
+  });
+  result.current.messageList.flatListRef.current = { scrollToEnd } as never;
+
+  act(() => result.current.composer.setInputText("Hello Fern"));
+  await act(async () => {
+    await result.current.composer.handleSend();
+  });
+  act(() => jest.runAllTimers());
+
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
+
+  act(() => result.current.messageList.handleTypingIndicatorLayout());
+  act(() => jest.runAllTimers());
+
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+});

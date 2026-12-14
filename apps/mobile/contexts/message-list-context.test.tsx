@@ -127,22 +127,36 @@ describe("scrolling", () => {
   test("the plant's reply does not move the list", () => {
     let hello = message("hello", "user", NOON);
     let { result, rerender } = openChat([hello]);
-    scrollToEnd.mockClear();
-
-    // A send whose reply lands before the typing indicator was ever laid out.
     act(() => {
       result.current.scrollToBottom();
       result.current.setIsGenerating(true);
     });
+    act(() => result.current.handleTypingIndicatorLayout());
+    act(() => jest.runAllTimers());
+    scrollToEnd.mockClear();
+
     stubStore([hello, message("reply", "assistant", NOON + 1)]);
     rerender({});
     act(() => result.current.setIsGenerating(false));
     act(() => jest.runAllTimers());
 
-    // A later footer layout must not replay the stale send scroll.
+    expect(scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  test("a reply that beats the typing indicator still lands the send scroll, once", () => {
+    let { result } = openChat([message("hello", "user", NOON)]);
+    scrollToEnd.mockClear();
+
+    act(() => {
+      result.current.scrollToBottom();
+      result.current.setIsGenerating(true);
+      result.current.setIsGenerating(false);
+    });
+    act(() => jest.runAllTimers());
     act(() => result.current.handleTypingIndicatorLayout());
     act(() => jest.runAllTimers());
 
-    expect(scrollToEnd).not.toHaveBeenCalled();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
   });
 });

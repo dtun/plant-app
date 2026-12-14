@@ -40,7 +40,7 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
     pendingSendScroll.current = true;
   }, []);
 
-  let handleTypingIndicatorLayout = useCallback(() => {
+  let landSendScroll = useCallback(() => {
     if (!pendingSendScroll.current) return;
     pendingSendScroll.current = false;
     // LegendList measures its footer in a sibling onLayout and reads that
@@ -50,11 +50,16 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
     });
   }, []);
 
-  // A reply that beat the indicator to layout cancels the send scroll, so a
-  // later layout can't replay it.
-  useEffect(() => {
-    if (!isGenerating) pendingSendScroll.current = false;
-  }, [isGenerating]);
+  // A reply that beats the indicator to layout (an instant failure, such as
+  // no AI configured) still owes the owner their send scroll. React can batch
+  // true and false into one render, so this can't wait for an effect.
+  let setGenerating = useCallback(
+    (value: boolean) => {
+      setIsGenerating(value);
+      if (!value) landSendScroll();
+    },
+    [landSendScroll]
+  );
 
   // Land at the bottom once when a chat first opens. alignItemsAtEnd only
   // bottom-aligns content shorter than the viewport, so long chats need this.
@@ -101,9 +106,9 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
         listData,
         flatListRef,
         scrollToBottom,
-        handleTypingIndicatorLayout,
+        handleTypingIndicatorLayout: landSendScroll,
         isGenerating,
-        setIsGenerating,
+        setIsGenerating: setGenerating,
         markAsNew,
         getAnimationType,
       }}
