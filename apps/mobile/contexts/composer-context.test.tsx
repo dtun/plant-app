@@ -56,7 +56,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // The seam is module-global; put the default back so no test inherits a previous fake.
   __setPlantIntelligenceForTests(createLocalIntelligence());
 });
 
@@ -95,7 +94,6 @@ test("sending commits the owner's message, asks the plant through the seam, then
     expect.objectContaining({ role: "user", content: "Hello Fern" })
   );
 
-  // A second send while the plant is still composing is ignored.
   act(() => result.current.composer.setInputText("Are you there?"));
   await act(() => result.current.composer.handleSend());
   expect(committedMessages()).toHaveLength(1);
@@ -112,7 +110,6 @@ test("sending commits the owner's message, asks the plant through the seam, then
 });
 
 test.each([
-  // no-config uses fixed copy and ignores the failure message; quota echoes it.
   ["no-config", "ignored", "I need to be set up first. Please configure your AI settings."],
   ["quota", "The plant is resting; try again later.", "The plant is resting; try again later."],
 ] as const)(

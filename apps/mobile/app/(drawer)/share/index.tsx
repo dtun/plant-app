@@ -5,15 +5,7 @@ import QRCodeStyled from "react-native-qrcode-styled";
 
 let testFlightUrl = "https://testflight.apple.com/join/DQcdaT9a";
 
-let rainbowColors = [
-  "#FF0000", // red
-  "#FF7F00", // orange
-  "#FFFF00", // yellow
-  "#00FF00", // green
-  "#0000FF", // blue
-  "#4B0082", // indigo
-  "#9400D3", // violet
-];
+let rainbowColors = ["#FF0000", "#FF7F00", "#FFFF00", "#00FF00", "#0000FF", "#4B0082", "#9400D3"];
 
 export default function ShareScreen() {
   let headerHeight = useHeaderHeight();

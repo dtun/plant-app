@@ -1,22 +1,30 @@
-// https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
 const jestPlugin = require("eslint-plugin-jest");
 const prettierConfig = require("eslint-config-prettier");
+const noComments = require("./eslint-rules/no-comments");
 
 module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
-    // Lingui compiles catalogs with an eslint-disable header, which ESLint then
-    // flags as unused. The .po files are the source; skip the compiled output.
-    ignores: ["dist/*", "**/src/locales/*/messages.js"],
+    ignores: [
+      "dist/*",
+      "**/.expo/**",
+      "**/src/locales/*/messages.js",
+      "**/expo-env.d.ts",
+      "**/uniwind-types.d.ts",
+      "**/next-env.d.ts",
+    ],
   },
   {
-    // let-by-default, function declarations — see docs/adr/0002
+    plugins: {
+      keeptend: { rules: { "no-comments": noComments } },
+    },
     rules: {
       "func-style": ["error", "declaration"],
       "prefer-const": "off",
+      "keeptend/no-comments": "error",
     },
   },
   {

@@ -12,8 +12,6 @@ let mockFileSystem = jest.requireMock("expo-file-system") as {
   __resetMockFileSystem: () => void;
 };
 
-// Mocks are configured in jest.setup.js
-
 describe("utils/device", () => {
   beforeEach(() => {
     __resetCachedDeviceIdForTesting();

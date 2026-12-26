@@ -13,7 +13,6 @@ function toNdjsonStream(source: AsyncIterable<string>): ReadableStream<Uint8Arra
   return new ReadableStream<Uint8Array>({
     async pull(controller) {
       try {
-        // A pull that enqueues nothing is never retried, so skip empty chunks inside it.
         for (;;) {
           let step = await iterator.next();
           if (step.done) {
@@ -39,7 +38,6 @@ function toNdjsonStream(source: AsyncIterable<string>): ReadableStream<Uint8Arra
     },
 
     cancel() {
-      // Not awaited: a return() queued behind a pending next() would hold the cancel open.
       iterator.return?.().catch(() => {});
     },
   });

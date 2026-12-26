@@ -13,7 +13,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 
-/** Every term the seam can report has a label; the record makes the compiler check that. */
 let termLabels: Record<ProOfferTerm, MessageDescriptor> = {
   weekly: msg`Renews weekly`,
   monthly: msg`Renews monthly`,
@@ -29,7 +28,6 @@ type OfferState =
   | { status: "ready"; offer: ProOffer }
   | { status: "failed"; kind: EntitlementFailureKind };
 
-/** The price block, a spinner while it loads, or why it could not be loaded. */
 function OfferSection({ state }: { state: OfferState }) {
   let { t } = useLingui();
 
@@ -58,7 +56,6 @@ function OfferSection({ state }: { state: OfferState }) {
   );
 }
 
-/** Why the user arrived; `allowance-exhausted` acknowledges spent free interactions. */
 type PaywallReason = "allowance-exhausted";
 
 export default function PaywallScreen() {
@@ -79,7 +76,6 @@ export default function PaywallScreen() {
     };
   }, []);
 
-  /** Reads the offer from the seam; `isStale` lets an unmounted screen drop the answer. */
   async function loadOffer(isStale: () => boolean = () => false) {
     setOfferState({ status: "loading" });
     let result = await entitlements().getOffer();
@@ -96,7 +92,6 @@ export default function PaywallScreen() {
     if (offerState.status === "failed") loadOffer();
   }
 
-  /** Copy for a failed purchase or restore; `cancelled` is the user's choice, not an error. */
   function actionFailureCopy(kind: EntitlementFailureKind): string | null {
     switch (kind) {
       case "cancelled":
@@ -137,7 +132,6 @@ export default function PaywallScreen() {
       setActionMessage(actionFailureCopy(result.failure.kind));
       return;
     }
-    // The seam reports "nothing to restore" as a success without pro; that is worth saying.
     if (!result.value.isPro) {
       setActionMessage(t`No previous purchase was found for this account.`);
       return;
@@ -152,7 +146,6 @@ export default function PaywallScreen() {
   let isCheckingEntitlement = status === "loading" && !isPro;
   let isBillingUnavailable = status === "unavailable";
   let entitlementFailed = status === "error";
-  // A failed entitlement read must not block buying or restoring; the store still answers.
   let showBilling = (status === "ready" || entitlementFailed) && !isPro;
   let canRetry = showBilling && (offerState.status === "failed" || entitlementFailed);
   let subscribeDisabled = offerState.status !== "ready" || busy;

@@ -33,11 +33,8 @@ export default function RootLayout() {
     initializeDeviceId().then(() => setIsReady(true));
   }, []);
 
-  // Create device-specific adapter only after device ID is initialized
   let adapter = useMemo(() => (isReady ? createAdapter() : null), [isReady]);
   let storeId = useMemo(() => (isReady ? getStoreId() : ""), [isReady]);
-  // React 19 has automatic batching, but LiveStoreProvider requires this prop
-  // Using identity function since batching is automatic
   let batchUpdates = useMemo(() => (fn: () => void) => fn(), []);
 
   if (!isReady || !adapter) {

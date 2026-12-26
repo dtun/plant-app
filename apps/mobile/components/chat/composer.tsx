@@ -15,29 +15,12 @@ import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResolveClassNames } from "uniwind";
 
-/**
- * The floating composer dock: a card that sits over the bottom of the message
- * list and rides the keyboard. The list scrolls underneath it, through a fade
- * to the screen background, and pads its content by the dock's measured height
- * (see `MessageList`) so nothing rests hidden behind it.
- *
- * Compose the card's contents from the parts below:
- *
- *   <Composer>
- *     <Composer.Attachment />
- *     <Composer.Field placeholder={...} />
- *     <Composer.Toolbar>{buttons}</Composer.Toolbar>
- *   </Composer>
- */
 export function Composer({ children }: { children: ReactNode }) {
   let insets = useSafeAreaInsets();
   let { handleComposerLayout } = useComposer();
   let fade = useBackdropFade();
 
   return (
-    // When the keyboard is open the bottom safe area sits under the keyboard,
-    // so lift the dock by keyboard height minus that inset: the card lands
-    // right on the keyboard instead of floating a home-indicator above it.
     <KeyboardStickyView
       offset={{ opened: insets.bottom }}
       style={styles.dock}
@@ -62,7 +45,6 @@ export function Composer({ children }: { children: ReactNode }) {
   );
 }
 
-/** Preview of the photo queued to send with the next message, if any. */
 function Attachment() {
   let { t } = useLingui();
   let { pendingImageUri, setPendingImageUri } = useComposer();
@@ -91,7 +73,6 @@ function Attachment() {
   );
 }
 
-/** The message text field. Grows with its content up to a few lines. */
 function Field({ placeholder, testID }: { placeholder: string; testID?: string }) {
   let { inputText, setInputText } = useComposer();
 
@@ -108,7 +89,6 @@ function Field({ placeholder, testID }: { placeholder: string; testID?: string }
   );
 }
 
-/** Row of actions under the field: leading controls left, send right. */
 function Toolbar({ children }: { children: ReactNode }) {
   return <View className="flex-row items-center justify-between">{children}</View>;
 }
@@ -117,12 +97,6 @@ Composer.Attachment = Attachment;
 Composer.Field = Field;
 Composer.Toolbar = Toolbar;
 
-/**
- * Gradient from the transparent to the solid theme background, so messages
- * scrolling under the dock fade out instead of being clipped. Null if the
- * theme didn't resolve, in which case the dock is just transparent around the
- * card.
- */
 function useBackdropFade(): readonly [ColorValue, ColorValue] | null {
   let { backgroundColor: clear } = useResolveClassNames("bg-background-clear");
   let { backgroundColor: solid } = useResolveClassNames("bg-background");

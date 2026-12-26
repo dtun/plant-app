@@ -1,6 +1,6 @@
-// Mock LiveStore React hooks and components
-
-export let LiveStoreProvider = ({ children }: { children: React.ReactNode }) => children;
+export function LiveStoreProvider({ children }: { children: React.ReactNode }) {
+  return children;
+}
 
 export let useQuery = jest.fn(() => []);
 

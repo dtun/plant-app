@@ -29,8 +29,6 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
   let flatListRef = useRef<LegendListRef>(null);
   let { markAsNew, getAnimationType } = useMessageAnimation();
 
-  // Explicit scroll for deliberate moments (e.g. the user sending a message).
-  // Routine follow-on-new-content is handled by LegendList's maintainScrollAtEnd.
   let scrollToBottom = useCallback(() => {
     if (flatListRef.current && messages.length > 0) {
       setTimeout(() => {
@@ -39,16 +37,12 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
     }
   }, [messages.length]);
 
-  // Land at the bottom once when a chat first opens. alignItemsAtEnd only
-  // bottom-aligns content shorter than the viewport, so long chats need this.
-  // The list often isn't laid out on the first data tick, so a single scroll
-  // no-ops — retry across a few frames until it sticks (per the v0 iOS post).
   let didInitialScroll = useRef(false);
   useEffect(() => {
     if (didInitialScroll.current || messages.length === 0) return;
     didInitialScroll.current = true;
 
-    let pending: Array<ReturnType<typeof setTimeout>> = [];
+    let pending: ReturnType<typeof setTimeout>[] = [];
     function snapToEnd() {
       flatListRef.current?.scrollToEnd({ animated: false });
     }
@@ -65,7 +59,6 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
     };
   }, [messages.length]);
 
-  // Build list data with day separators
   let listData: ListItem[] = [];
   let lastTimestamp: number | null = null;
 

@@ -1,5 +1,3 @@
-// Mock expo-sqlite native module (used by livestore and the localStorage polyfill)
-
 let mockDatabase = {
   execSync: jest.fn(),
   closeSync: jest.fn(),
@@ -11,14 +9,12 @@ let mockDatabase = {
 
 export let openDatabaseSync = jest.fn(() => mockDatabase);
 
-// Mock NativeDatabase class as a constructor
 export class NativeDatabase {
   constructor() {
     return mockDatabase as any;
   }
 }
 
-// Export as default as well for default imports
 export default {
   openDatabaseSync,
   NativeDatabase,

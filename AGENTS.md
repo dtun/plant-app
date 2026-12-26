@@ -8,6 +8,10 @@ Enforced by ESLint (`func-style`, `prefer-const` off); rationale in `docs/adr/00
 - Mutation counts as change: a value that gets pushed to or has properties written is `let`, even if never reassigned.
 - Use the `function` keyword; assigning an arrow function to a variable needs approval and a stated reason.
 
+## No Comments
+
+Enforced by ESLint (`keeptend/no-comments`, autofixed on commit); rationale in `docs/adr/0004-no-comments.md`. Tool directives (`eslint-disable`, `@ts-expect-error`, triple-slash references, `prettier-ignore`) are allowed. Put a non-obvious reason in a name, a type, a test, the commit message, or an ADR.
+
 ## AI Integration
 
 AI capabilities (plant naming, photo description, chat) go through the `PlantIntelligence` seam — see `CONTEXT.md`. The interface is operation-shaped and provider-agnostic: callers never see provider names, model names, or API keys, and failures cross the seam as a typed `AIFailure`, never as thrown errors. Provider wiring, config resolution, and model selection (vision-capable models for photo analysis, lighter models for name generation) are private to the adapter in `apps/mobile/src/intelligence/`.

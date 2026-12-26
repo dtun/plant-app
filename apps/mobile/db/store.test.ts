@@ -2,8 +2,6 @@ import { makePersistedAdapter } from "@livestore/adapter-expo";
 import { __resetCachedDeviceIdForTesting, __setCachedDeviceIdForTesting } from "../utils/device";
 import { createAdapter, getStoreId } from "./store";
 
-// Mocks are set up in jest.setup.js
-
 describe("db/store", () => {
   beforeEach(() => {
     __resetCachedDeviceIdForTesting();

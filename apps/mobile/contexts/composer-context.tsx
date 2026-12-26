@@ -19,7 +19,6 @@ interface ComposerContextValue {
   setInputText: (text: string) => void;
   pendingImageUri: string | null;
   setPendingImageUri: (uri: string | null) => void;
-  /** Measured height of the floating composer, so the message list can pad for it. */
   composerHeight: number;
   handleComposerLayout: (event: LayoutChangeEvent) => void;
   handleAttachPhoto: () => void;
@@ -36,8 +35,6 @@ export function ComposerProvider({ children }: { children: React.ReactNode }) {
   let [inputText, setInputText] = useState("");
   let [pendingImageUri, setPendingImageUri] = useState<string | null>(null);
   let [pendingImageBase64, setPendingImageBase64] = useState<string | null>(null);
-  // Plain state, not a shared value: it only changes when the composer itself
-  // re-lays out (attachment added, input grows), never per keyboard frame.
   let [composerHeight, setComposerHeight] = useState(0);
 
   let handleComposerLayout = useCallback((event: LayoutChangeEvent) => {
@@ -98,7 +95,6 @@ export function ComposerProvider({ children }: { children: React.ReactNode }) {
     let deviceId = getDeviceId();
     let now = Date.now();
 
-    // Commit user message
     let userMessageId = Crypto.randomUUID();
     markAsNew(userMessageId);
     store.commit(
@@ -114,7 +110,6 @@ export function ComposerProvider({ children }: { children: React.ReactNode }) {
     );
     scrollToBottom();
 
-    // Generate AI response
     setIsGenerating(true);
     try {
       let plantContext: PlantContext = {

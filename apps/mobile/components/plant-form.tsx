@@ -60,14 +60,12 @@ export function PlantForm({ setOptions }: PlantFormProps = {}) {
   let tagline = useMemo(() => careTaglines[Math.floor(Math.random() * careTaglines.length)], []);
   let insets = useSafeAreaInsets();
   let inputRef = useRef<TextInput>(null);
-  // Stick the input to the keyboard via Reanimated (height.value is negative when open); KeyboardStickyView's legacy Animated driver fails to track the keyboard on RN 0.83 / Fabric, leaving the input covered.
   let { height, progress } = useReanimatedKeyboardAnimation();
   let inputAreaStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: height.value }],
     paddingBottom: KEYBOARD_OPEN_GAP + (insets.bottom - KEYBOARD_OPEN_GAP) * (1 - progress.value),
   }));
 
-  // Focus on the next frame so the keyboard controller's observers are ready before the keyboard opens; autoFocus races that setup and leaves the input stranded behind the keyboard.
   useEffect(() => {
     let frame = requestAnimationFrame(() => {
       inputRef.current?.focus();

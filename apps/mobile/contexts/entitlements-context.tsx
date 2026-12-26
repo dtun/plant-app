@@ -12,18 +12,10 @@ type EntitlementsStatus = "loading" | "ready" | "unavailable" | "error";
 type EntitlementResult = Result<Entitlement, EntitlementFailure>;
 
 interface EntitlementsContextValue {
-  /** What the user currently owns; null until the seam has answered. */
   entitlement: Entitlement | null;
-  /**
-   * `unavailable` when the seam is unconfigured, so callers can hide billing UI entirely;
-   * `error` when the read failed for any other reason and a `refresh` may succeed.
-   */
   status: EntitlementsStatus;
-  /** Buy the given offer; the seam's Result comes back unchanged. */
   purchase: (offer: ProOffer) => Promise<EntitlementResult>;
-  /** Recover a prior purchase; the seam's Result comes back unchanged. */
   restore: () => Promise<EntitlementResult>;
-  /** Re-read the entitlement from the seam; the seam's Result comes back unchanged. */
   refresh: () => Promise<EntitlementResult>;
 }
 

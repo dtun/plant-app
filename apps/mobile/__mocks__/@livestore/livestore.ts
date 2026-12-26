@@ -1,5 +1,3 @@
-// Mock LiveStore modules for testing
-
 export let Events = {
   synced: jest.fn((config: any) => config),
 };
