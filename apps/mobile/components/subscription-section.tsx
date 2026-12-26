@@ -6,13 +6,10 @@ import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 
 interface SubscriptionSectionProps {
-  /** Take the user to the paywall. */
   onSubscribe: () => void;
-  /** Open the store's management page for the subscription. */
   onManage: (url: string) => void;
 }
 
-/** A full date in the device locale, e.g. "January 1, 2026". */
 function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString([], {
     year: "numeric",
@@ -27,14 +24,12 @@ export function SubscriptionSection({ onSubscribe, onManage }: SubscriptionSecti
   let [busy, setBusy] = useState(false);
   let [restoreMessage, setRestoreMessage] = useState<string | null>(null);
 
-  /** When access renews or lapses; null for a lifetime unlock, which has no date. */
   function subscriptionTermCopy(current: Entitlement): string | null {
     if (current.expiresAt === null) return null;
     let date = formatDate(current.expiresAt);
     return current.willRenew ? t`Renews on ${date}` : t`Expires on ${date}`;
   }
 
-  /** Copy for a failed restore; `cancelled` is the user's choice, not an error. */
   function restoreFailureCopy(kind: EntitlementFailureKind): string | null {
     switch (kind) {
       case "cancelled":
@@ -61,7 +56,6 @@ export function SubscriptionSection({ onSubscribe, onManage }: SubscriptionSecti
       setRestoreMessage(restoreFailureCopy(result.failure.kind));
       return;
     }
-    // The seam reports "nothing to restore" as a success without pro; that is worth saying.
     setRestoreMessage(
       result.value.isPro
         ? t`Your subscription has been restored.`
@@ -73,7 +67,6 @@ export function SubscriptionSection({ onSubscribe, onManage }: SubscriptionSecti
     return <ActivityIndicator />;
   }
 
-  // No billing in this build (web, dev, tests): the section has nothing to say.
   if (status === "unavailable") {
     return null;
   }
