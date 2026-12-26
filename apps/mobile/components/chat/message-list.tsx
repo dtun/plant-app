@@ -12,15 +12,8 @@ import { Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-/** Breathing room between the first/last message and the chrome over them. */
 const EDGE_GAP = 8;
 
-/**
- * The scrolling conversation. It fills the whole screen and runs under both
- * the transparent header and the floating `Composer`; content padding keeps
- * messages clear of that chrome at rest, and `useKeyboardFollowingList` keeps
- * them clear while the keyboard is open.
- */
 export function MessageList() {
   let { t } = useLingui();
   let { plant } = useChatContext();
@@ -31,8 +24,6 @@ export function MessageList() {
   let listProps = useKeyboardFollowingList(flatListRef, { hasMessages, composerHeight });
 
   if (!hasMessages) {
-    // Nothing to scroll yet: a plain view that centers between the chrome and
-    // gives way to the keyboard, rather than a list with 300px of empty inset.
     return (
       <Animated.View entering={FadeIn.duration(200)} style={{ flex: 1 }}>
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -78,8 +69,6 @@ export function MessageList() {
         maintainScrollAtEndThreshold={0.1}
         maintainVisibleContentPosition
         contentContainerStyle={{
-          // Leave sizing to alignItemsAtEnd: flexGrow would inflate the
-          // measured content size and break its padding + scroll-range math.
           paddingTop: headerHeight + EDGE_GAP,
           paddingBottom: composerHeight + EDGE_GAP,
         }}

@@ -1,5 +1,3 @@
-// Mock for expo-file-system
-
 let mockFileContents = new Map<string, string>();
 
 export class Directory {
@@ -43,7 +41,6 @@ export class File {
   }
 }
 
-// Create document and cache directories
 let documentDir = new Directory("file:///mock-document-directory");
 let cacheDir = new Directory("file:///mock-cache-directory");
 
@@ -52,12 +49,10 @@ export let Paths = {
   cache: cacheDir,
 };
 
-// Helper function for tests to reset state
 export function __resetMockFileSystem(): void {
   mockFileContents.clear();
 }
 
-// Helper function for tests to set file contents
 export function __setMockFileContent(uri: string, content: string): void {
   mockFileContents.set(uri, content);
 }

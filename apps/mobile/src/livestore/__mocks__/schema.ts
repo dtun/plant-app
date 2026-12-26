@@ -1,5 +1,3 @@
-// Mock schema events and tables
-
 export let events = {
   userCreated: jest.fn((data: any) => ({
     type: "v1.UserCreated",

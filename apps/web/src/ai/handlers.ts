@@ -23,7 +23,6 @@ import {
 import type { ProviderClient, ProviderMessage, ProviderRequest } from "./provider";
 import { ndjsonResponse } from "./stream";
 
-// The SDK needs a media type and the picker produces JPEG, so every image is sent as one.
 const IMAGE_MEDIA_TYPE = "image/jpeg";
 
 type Prepared = { ok: true; request: ProviderRequest } | { ok: false; fields: string[] };

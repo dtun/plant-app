@@ -24,7 +24,6 @@ export interface AIErrorBody {
   error: AIFailure;
 }
 
-// Rejects data: URIs and URLs. The AI SDK treats a string image as a URL when it parses as one.
 const base64Schema = z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/, "Expected raw base64");
 
 export const nameRequestSchema = z.object({

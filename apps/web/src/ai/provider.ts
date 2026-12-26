@@ -77,11 +77,9 @@ export function createProviderClient(config: ProviderConfig): ProviderClient {
       model: modelFor(request),
       system: request.system,
       messages: request.messages,
-      // The SDK would log the failed request, prompt and images included. fullStream rethrows it below.
       onError() {},
     });
 
-    // textStream drops error parts, so a failed stream would end silently as a truncated reply.
     for await (let part of result.fullStream) {
       if (part.type === "text-delta") {
         yield part.text;

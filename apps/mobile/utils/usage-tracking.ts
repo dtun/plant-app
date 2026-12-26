@@ -1,10 +1,3 @@
-/**
- * Usage tracking utilities for managing monthly name generation limits
- *
- * Free tier: 3 generations per month
- * Pro tier: Unlimited generations
- */
-
 import { events, tables, type AppSchema } from "@/src/livestore/schema";
 import type { Store } from "@livestore/livestore";
 import { getDeviceId } from "./device";
@@ -13,22 +6,18 @@ export type UserTier = "free" | "pro";
 
 export interface UsageCheckResult {
   allowed: boolean;
-  remaining: number; // -1 for unlimited (pro tier)
+  remaining: number;
   tier: UserTier;
 }
 
 export interface UsageStats {
   count: number;
-  month: string; // Format: YYYY-MM
+  month: string;
   tier: UserTier;
 }
 
-// Constants
 const FREE_TIER_LIMIT = 3;
 
-/**
- * Get current month in YYYY-MM format
- */
 function getCurrentMonth(): string {
   let now = new Date();
   let year = now.getFullYear();
@@ -36,23 +25,14 @@ function getCurrentMonth(): string {
   return `${year}-${month}`;
 }
 
-/**
- * Generate usage ID in format: {deviceId}-{YYYY-MM}
- */
 function getUsageId(deviceId: string, month: string): string {
   return `${deviceId}-${month}`;
 }
 
-/**
- * Validate and narrow tier type from database
- */
 function isValidTier(tier: string): tier is UserTier {
   return tier === "free" || tier === "pro";
 }
 
-/**
- * Get or create user record for the current device
- */
 function getOrCreateUser(
   store: Store<AppSchema>,
   deviceId: string
@@ -77,9 +57,6 @@ function getOrCreateUser(
   return { id: user.id, tier };
 }
 
-/**
- * Get usage record for current month
- */
 function getCurrentMonthUsage(store: Store<AppSchema>, usageId: string): number {
   let usageRecords = store.query(tables.usage.where({ id: usageId }));
   let usage = usageRecords[0];
@@ -87,19 +64,10 @@ function getCurrentMonthUsage(store: Store<AppSchema>, usageId: string): number 
   return usage?.count ?? 0;
 }
 
-/**
- * Check if user can generate a plant name based on their tier and usage
- *
- * Returns:
- * - allowed: true if user can generate (pro tier or free tier with remaining quota)
- * - remaining: number of generations left (-1 for unlimited pro tier, 0-3 for free tier)
- * - tier: user's current subscription tier
- */
 export async function canGenerateName(store: Store<AppSchema>): Promise<UsageCheckResult> {
   let deviceId = getDeviceId();
   let user = getOrCreateUser(store, deviceId);
 
-  // Pro tier has unlimited usage
   if (user.tier === "pro") {
     return {
       allowed: true,
@@ -108,7 +76,6 @@ export async function canGenerateName(store: Store<AppSchema>): Promise<UsageChe
     };
   }
 
-  // Free tier - check monthly usage
   let currentMonth = getCurrentMonth();
   let usageId = getUsageId(deviceId, currentMonth);
   let count = getCurrentMonthUsage(store, usageId);
@@ -121,12 +88,6 @@ export async function canGenerateName(store: Store<AppSchema>): Promise<UsageChe
   };
 }
 
-/**
- * Increment the monthly usage counter
- *
- * This should be called after successfully generating a plant name.
- * Works for both free and pro tiers (pro for analytics).
- */
 export async function incrementUsage(store: Store<AppSchema>): Promise<void> {
   let deviceId = getDeviceId();
   let user = getOrCreateUser(store, deviceId);
@@ -147,12 +108,6 @@ export async function incrementUsage(store: Store<AppSchema>): Promise<void> {
   );
 }
 
-/**
- * Get current month's usage statistics
- *
- * Returns the current month's usage count along with tier information.
- * Useful for displaying usage stats to the user.
- */
 export async function getCurrentUsage(store: Store<AppSchema>): Promise<UsageStats> {
   let deviceId = getDeviceId();
   let user = getOrCreateUser(store, deviceId);
@@ -168,13 +123,6 @@ export async function getCurrentUsage(store: Store<AppSchema>): Promise<UsageSta
   };
 }
 
-/**
- * Reset monthly usage counter (for testing purposes)
- *
- * Resets the current month's usage count to 0.
- * This is primarily used for testing but could also be used
- * for customer support scenarios.
- */
 export async function resetMonthlyUsage(store: Store<AppSchema>): Promise<void> {
   let deviceId = getDeviceId();
   let user = getOrCreateUser(store, deviceId);

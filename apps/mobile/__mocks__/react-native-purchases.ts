@@ -1,9 +1,3 @@
-/**
- * Manual mock for react-native-purchases (native module, unavailable in Jest).
- * Auto-applied for any test that imports the package.
- */
-
-// Re-exported from the SDK's pure-JS core so tests classify against the real codes.
 export { PACKAGE_TYPE, PURCHASES_ERROR_CODE } from "@revenuecat/purchases-typescript-internal";
 
 let emptyCustomerInfo = {

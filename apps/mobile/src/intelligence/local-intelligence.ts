@@ -90,8 +90,6 @@ async function getAIConfig(fetchImpl?: FetchImpl): Promise<AIConfig | null> {
 
     let storedApiKey =
       globalThis.localStorage.getItem("ai_api_key") || process.env.EXPO_PUBLIC_DEFAULT_AI_API_KEY;
-    // Default to Anthropic — claude-haiku (text) + claude-sonnet (vision) are ~95% cheaper
-    // than gpt-4o while providing equivalent quality for plant care use cases.
     let storedProvider =
       globalThis.localStorage.getItem("ai_provider") ||
       process.env.EXPO_PUBLIC_DEFAULT_AI_PROVIDER ||
@@ -140,15 +138,11 @@ function networkFailure(): AIFailure {
 }
 
 function mapErrorToFailure(error: unknown): AIFailure {
-  // The SDK retries retryable failures (429, 5xx, connection errors) and then throws a
-  // RetryError wrapping the last attempt's error.
   if (RetryError.isInstance(error)) {
     return mapErrorToFailure(error.lastError);
   }
 
   if (APICallError.isInstance(error)) {
-    // No status code means the request never reached the API — the SDK wraps
-    // connection failures as APICallError with isRetryable set and statusCode unset.
     if (error.statusCode === undefined) {
       return networkFailure();
     }
@@ -166,7 +160,6 @@ function mapErrorToFailure(error: unknown): AIFailure {
     }
   }
 
-  // A bare fetch failure (no cause attached) surfaces as an unwrapped TypeError.
   if (error instanceof TypeError) {
     return networkFailure();
   }

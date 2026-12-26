@@ -1,14 +1,3 @@
-/**
- * RootErrorBoundary
- *
- * Last-resort catch-all for any unhandled render-phase throw in the app.
- * Sits at the outermost layer of the tree in app/_layout.tsx.
- *
- * Prefer more specific boundaries (e.g. StorageErrorBoundary) for known
- * failure points. This exists so the user always sees *something* instead
- * of a blank screen.
- */
-
 import { Component, type ReactNode } from "react";
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 

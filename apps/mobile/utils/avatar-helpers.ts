@@ -9,16 +9,16 @@ export function getInitials(name: string): string {
 }
 
 let PASTEL_COLORS = [
-  "#FFB3BA", // pastel pink
-  "#FFDFBA", // pastel peach
-  "#FFFFBA", // pastel yellow
-  "#BAFFC9", // pastel green
-  "#BAE1FF", // pastel blue
-  "#D4BAFF", // pastel purple
-  "#FFBAF2", // pastel magenta
-  "#BAF2FF", // pastel cyan
-  "#FFD4BA", // pastel orange
-  "#C9FFBA", // pastel lime
+  "#FFB3BA",
+  "#FFDFBA",
+  "#FFFFBA",
+  "#BAFFC9",
+  "#BAE1FF",
+  "#D4BAFF",
+  "#FFBAF2",
+  "#BAF2FF",
+  "#FFD4BA",
+  "#C9FFBA",
 ];
 
 function hashString(str: string): number {

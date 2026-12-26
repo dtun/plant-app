@@ -9,7 +9,6 @@ jest.mock("expo-router", () => ({
 }));
 
 const DAY = 24 * 60 * 60 * 1000;
-/** A fixed local-noon anchor so "earlier today" cannot slip into yesterday at midnight. */
 const NOON = new Date(2026, 0, 15, 12).getTime();
 let fern = { id: "plant-1", name: "Fern" };
 
@@ -17,7 +16,6 @@ function message(id: string, role: Message["role"], createdAt: number): Message 
   return { id, plantId: "plant-1", userId: "owner", role, content: id, imageUri: null, createdAt };
 }
 
-/** Answer each provider's query by its label rather than by call order. */
 function stubStore(messages: Message[]) {
   (useQuery as jest.Mock).mockImplementation((query: { label: string }) =>
     query.label.startsWith("plant-") ? [fern] : messages

@@ -18,26 +18,21 @@ export function failureOf(kind: AIErrorKind, message: string = MESSAGES[kind]): 
   return { kind, message };
 }
 
-// Never forwards error.message. Provider errors can carry request details that hint at our key.
 export function toFailure(error: unknown): AIFailure {
-  // The SDK retries transient errors and then throws a RetryError wrapping the last one.
   if (RetryError.isInstance(error)) {
     return toFailure(error.lastError);
   }
 
   if (APICallError.isInstance(error)) {
-    // No status code means the request never reached the API.
     if (error.statusCode === undefined) {
       return failureOf("network");
     }
     if (error.statusCode === 402 || error.statusCode === 429) {
       return failureOf("quota");
     }
-    // 401 and 403 mean our own key is bad. That is not the caller's problem, so it stays unknown.
     return failureOf("unknown");
   }
 
-  // A bare fetch failure surfaces as an unwrapped TypeError.
   if (error instanceof TypeError) {
     return failureOf("network");
   }

@@ -64,11 +64,6 @@ function isUserCancelled(error: unknown): boolean {
   );
 }
 
-/**
- * The vendor's structured error code, if the thrown value carries one. The SDK
- * throws plain objects shaped like PurchasesError; anything else (a configure
- * throw, a missing native module) has no code and classifies as unknown.
- */
 function errorCodeOf(error: unknown): string | null {
   if (typeof error !== "object" || error === null || !("code" in error)) {
     return null;
@@ -77,10 +72,6 @@ function errorCodeOf(error: unknown): string | null {
   return typeof code === "string" || typeof code === "number" ? String(code) : null;
 }
 
-/**
- * Classifies on the SDK's error code, which is a stable contract, never on the
- * human-readable message, which is localized and reworded between releases.
- */
 function mapError(error: unknown): EntitlementFailure {
   if (isUserCancelled(error)) {
     return { kind: "cancelled" };
