@@ -185,6 +185,18 @@ test("a network failure during restore explains itself and leaves the actions in
   expect(screen.getByRole("button", { name: "Restore purchase" })).toBeEnabled();
 });
 
+test("a cancelled restore shows no message", async () => {
+  renderSection({ restore: { ok: false, failure: { kind: "cancelled" } } });
+
+  fireEvent.press(await screen.findByRole("button", { name: "Restore purchase" }));
+
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Restore purchase" })).toBeEnabled()
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByText("Not subscribed")).toBeOnTheScreen();
+});
+
 test("an unconfigured seam renders no subscription section at all", async () => {
   renderSection({ entitlement: { ok: false, failure: { kind: "no-config" } } });
 
