@@ -5,7 +5,6 @@ interface OptionSelectorProps<T extends string> {
   label?: string;
   onChange: (value: T) => void;
   options: readonly T[];
-  /** Namespace for the option buttons: each gets `${testID}-${option}`. */
   testID?: string;
   value?: T;
 }

@@ -1,29 +1,10 @@
-/**
- * LiveStore Database Schema
- *
- * Defines tables, events, and materializers for local-first storage.
- * Used by LiveStoreProvider in app/_layout.tsx.
- *
- * Schema follows the pattern:
- * - Events: Define data changes (v1.{Entity}{Action})
- * - Tables: Define SQLite table structure
- * - Materializers: Connect events to state changes
- */
-
 import { Events, makeSchema, Schema, sql, State } from "@livestore/livestore";
 
-// ============================================================================
-// Events
-// ============================================================================
-
-/**
- * User events - Account creation and updates
- */
 let userCreated = Events.synced({
   name: "v1.UserCreated",
   schema: Schema.Struct({
     id: Schema.String,
-    tier: Schema.String, // 'free' | 'pro'
+    tier: Schema.String,
     email: Schema.optional(Schema.String),
     subscriptionId: Schema.optional(Schema.String),
     syncEnabled: Schema.Boolean,
@@ -42,23 +23,17 @@ let userUpdated = Events.synced({
   }),
 });
 
-/**
- * Usage tracking events - Monthly usage for free tier limits
- */
 let usageRecorded = Events.synced({
   name: "v1.UsageRecorded",
   schema: Schema.Struct({
     id: Schema.String,
     userId: Schema.String,
-    month: Schema.String, // Format: YYYY-MM
+    month: Schema.String,
     count: Schema.Number,
     createdAt: Schema.Number,
   }),
 });
 
-/**
- * Plant events - CRUD operations for plant data
- */
 let plantCreated = Events.synced({
   name: "v1.PlantCreated",
   schema: Schema.Struct({
@@ -97,16 +72,13 @@ let plantDeleted = Events.synced({
   }),
 });
 
-/**
- * Chat message events - Conversation history per plant
- */
 let messageCreated = Events.synced({
   name: "v1.MessageCreated",
   schema: Schema.Struct({
     id: Schema.String,
     plantId: Schema.String,
     userId: Schema.String,
-    role: Schema.String, // 'user' | 'assistant'
+    role: Schema.String,
     content: Schema.String,
     imageUri: Schema.optional(Schema.String),
     createdAt: Schema.Number,
@@ -114,9 +86,6 @@ let messageCreated = Events.synced({
   }),
 });
 
-/**
- * Message deleted event - Soft-deletes a single message
- */
 let messageDeleted = Events.synced({
   name: "v1.MessageDeleted",
   schema: Schema.Struct({
@@ -125,9 +94,6 @@ let messageDeleted = Events.synced({
   }),
 });
 
-/**
- * Chat cleared event - Soft-deletes all messages for a plant
- */
 let chatCleared = Events.synced({
   name: "v1.ChatCleared",
   schema: Schema.Struct({
@@ -148,23 +114,11 @@ export let events = {
   chatCleared,
 };
 
-// ============================================================================
-// Tables
-// ============================================================================
-
-/**
- * User table - Stores user account information and subscription status
- *
- * Tracks:
- * - Account tier (free/pro) for feature gating
- * - Subscription details for billing
- * - Sync preferences for cloud synchronization
- */
 let userTable = State.SQLite.table({
   name: "user",
   columns: {
     id: State.SQLite.text({ primaryKey: true }),
-    tier: State.SQLite.text({ default: "free" }), // 'free' | 'pro'
+    tier: State.SQLite.text({ default: "free" }),
     email: State.SQLite.text({ nullable: true }),
     subscriptionId: State.SQLite.text({ nullable: true }),
     syncEnabled: State.SQLite.boolean({ default: false }),
@@ -172,38 +126,17 @@ let userTable = State.SQLite.table({
   },
 });
 
-/**
- * Usage table - Tracks monthly usage for free tier limits
- *
- * Tracks:
- * - Monthly plant/chat creation counts
- * - Used to enforce free tier limits
- * - Partitioned by month for easy querying
- */
 let usageTable = State.SQLite.table({
   name: "usage",
   columns: {
     id: State.SQLite.text({ primaryKey: true }),
     userId: State.SQLite.text(),
-    month: State.SQLite.text(), // Format: YYYY-MM
+    month: State.SQLite.text(),
     count: State.SQLite.integer({ default: 0 }),
     createdAt: State.SQLite.integer(),
   },
 });
 
-/**
- * Plants table - Stores plant information and care data
- *
- * Tracks:
- * - Basic plant information (name, description, size)
- * - Photo reference for visual identification
- * - AI-generated care instructions and analysis
- * - Sync timestamps for cloud synchronization
- *
- * Relationships:
- * - userId → user.id (many-to-one)
- * - id ← chatMessages.plantId (one-to-many)
- */
 let plantsTable = State.SQLite.table({
   name: "plants",
   columns: {
@@ -217,29 +150,17 @@ let plantsTable = State.SQLite.table({
     createdAt: State.SQLite.integer(),
     updatedAt: State.SQLite.integer(),
     syncedAt: State.SQLite.integer({ nullable: true }),
-    deletedAt: State.SQLite.integer({ nullable: true }), // Soft delete
+    deletedAt: State.SQLite.integer({ nullable: true }),
   },
 });
 
-/**
- * Chat messages table - Stores conversation history per plant
- *
- * Tracks:
- * - User questions and AI responses about plant care
- * - Role-based messages (user/assistant) for chat interface
- * - Sync timestamps for cloud synchronization
- *
- * Relationships:
- * - plantId → plants.id (many-to-one)
- * - userId → user.id (many-to-one)
- */
 let chatMessagesTable = State.SQLite.table({
   name: "chatMessages",
   columns: {
     id: State.SQLite.text({ primaryKey: true }),
     plantId: State.SQLite.text(),
     userId: State.SQLite.text(),
-    role: State.SQLite.text(), // 'user' | 'assistant'
+    role: State.SQLite.text(),
     content: State.SQLite.text(),
     imageUri: State.SQLite.text({ nullable: true }),
     createdAt: State.SQLite.integer(),
@@ -255,23 +176,6 @@ export let tables = {
   chatMessages: chatMessagesTable,
 };
 
-// ============================================================================
-// Materializers
-// ============================================================================
-
-/**
- * Materializers connect events to state changes
- *
- * When an event is committed:
- * 1. Event is appended to the event log
- * 2. Materializer transforms event into table operation
- * 3. Table is updated in SQLite
- *
- * This pattern ensures:
- * - All state changes are auditable
- * - Easy synchronization across devices
- * - Time-travel debugging capabilities
- */
 let materializers = State.SQLite.materializers(events, {
   "v1.UserCreated": ({
     id,
@@ -453,28 +357,7 @@ let materializers = State.SQLite.materializers(events, {
     sql`UPDATE chatMessages SET deletedAt = ${deletedAt} WHERE plantId = '${plantId}' AND deletedAt IS NULL`,
 });
 
-// ============================================================================
-// Schema Export
-// ============================================================================
-
 let state = State.SQLite.makeState({ tables, materializers });
 export let schema = makeSchema({ events, state });
 
-/**
- * App-specific schema type for use throughout the app
- *
- * Use this type to access:
- * - Event types for committing changes
- * - Table query types for reading data
- * - Type-safe store operations
- *
- * Example:
- * ```typescript
- * import { schema, events, type AppSchema } from '@/src/livestore/schema';
- * import { useStore } from '@livestore/react';
- *
- * let { store } = useStore({ schema });
- * store.commit(events.plantCreated({ ... }));
- * ```
- */
 export type AppSchema = typeof schema;

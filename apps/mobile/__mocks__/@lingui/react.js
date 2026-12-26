@@ -1,4 +1,4 @@
-let passthrough = (d) => {
+function passthrough(d) {
   let message = d?.message ?? d?.id ?? String(d);
   if (d?.values) {
     Object.keys(d.values).forEach((key) => {
@@ -6,7 +6,7 @@ let passthrough = (d) => {
     });
   }
   return message;
-};
+}
 
 module.exports = {
   I18nProvider: ({ children }) => children,

@@ -9,7 +9,7 @@
     "ios": "expo run:ios",
     "build:ios:submit": "eas build --platform ios --profile production --auto-submit",
     "web": "expo start --web",
-    "lint": "expo lint",
+    "lint": "expo lint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "vibecheck": "npm run lint && npm run typecheck && npm run test",

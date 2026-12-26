@@ -1,9 +1,5 @@
 #!/usr/bin/env node
 
-// PostToolUse hook: auto-format files after Write/Edit operations.
-// Reads the hook JSON payload from stdin, extracts the file path,
-// and runs Prettier on supported file types.
-
 import { execFileSync } from "child_process";
 
 let SUPPORTED_EXTENSIONS = /\.(ts|tsx|js|jsx|json|md)$/;

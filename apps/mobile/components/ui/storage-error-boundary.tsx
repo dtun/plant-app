@@ -1,13 +1,3 @@
-/**
- * StorageErrorBoundary
- *
- * Catches failures from createAdapter() / LiveStoreProvider init.
- * For a local-first app, storage init is the single most dangerous
- * failure point — if it throws, nothing else can render.
- *
- * Renders a user-facing recovery screen instead of a blank crash.
- */
-
 import { Component, type ReactNode } from "react";
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -30,7 +20,6 @@ export class StorageErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: { componentStack: string }) {
-    // In production you'd forward this to a crash reporter (Sentry, etc.)
     console.error("[StorageErrorBoundary] Storage init failed:", error, info.componentStack);
   }
 

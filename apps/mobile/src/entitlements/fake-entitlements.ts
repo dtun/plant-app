@@ -9,11 +9,9 @@ export interface FakeEntitlementsResponses {
 }
 
 export interface FakeEntitlements extends Entitlements {
-  /** Push a synthetic entitlement change to subscribers. */
   emit(entitlement: Entitlement): void;
 }
 
-/** Fresh literals per call so a test that mutates a result cannot leak into the next. */
 function notPro(): Entitlement {
   return { isPro: false, productId: null, expiresAt: null, willRenew: false, managementUrl: null };
 }

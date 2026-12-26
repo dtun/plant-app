@@ -3,7 +3,6 @@ import Image from "next/image";
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Hero Section */}
       <main className="flex-1 flex items-center justify-center px-4 sm:px-8 py-16">
         <div className="max-w-4xl mx-auto text-center">
           <Image
@@ -32,7 +31,6 @@ export default function Home() {
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="py-8 px-4 text-center text-sm text-gray-500 dark:text-gray-400">
         <p>&copy; 2025 KeepTend. Chat with your plants.</p>
         <p className="mt-2">

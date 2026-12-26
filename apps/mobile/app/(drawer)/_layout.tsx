@@ -11,7 +11,6 @@ export default function DrawerLayout() {
     <Drawer
       screenOptions={{
         drawerActiveTintColor: tintColor,
-        // Other screens bring their own native header via `DrawerStack`.
         headerShown: false,
       }}
     >

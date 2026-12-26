@@ -8,10 +8,6 @@ import { useMessageList } from "@/contexts/message-list-context";
 import { useLingui } from "@lingui/react/macro";
 import { View } from "react-native";
 
-/**
- * The chat screen, composed: a transparent header and a floating composer
- * layered over a message list that fills the screen and scrolls under both.
- */
 export function ChatLayout() {
   let { t } = useLingui();
   let { isGenerating } = useMessageList();

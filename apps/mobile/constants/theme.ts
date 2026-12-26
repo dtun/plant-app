@@ -1,20 +1,10 @@
-/**
- * Theme configuration
- * Note: Colors are now defined in global.css
- * Use className utilities or useCSSVariable('--color-name') from 'uniwind'
- */
-
 import { Platform } from "react-native";
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
   },
   default: {

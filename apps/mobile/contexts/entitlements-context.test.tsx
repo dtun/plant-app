@@ -26,7 +26,6 @@ function renderEntitlements() {
 }
 
 afterEach(() => {
-  // The seam is module-global; put the default back so no test inherits a previous fake.
   __setEntitlementsForTests(createRevenueCatEntitlements());
 });
 

@@ -26,7 +26,6 @@ export interface FakeProvider extends ProviderClient {
   calls: ProviderRequest[];
 }
 
-// `error` is thrown by generate immediately, and by stream after the chunks have been yielded.
 export function createFakeProvider(script: FakeProviderScript = {}): FakeProvider {
   let calls: ProviderRequest[] = [];
   return {

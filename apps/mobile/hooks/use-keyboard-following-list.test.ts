@@ -8,7 +8,6 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 
 let KEYBOARD_HEIGHT = 335;
-/** The keyboard height minus the bottom safe area the composer reserves. */
 let EXPECTED_INSET = 301;
 
 function makeList({ isAtEnd }: { isAtEnd: boolean }) {
@@ -21,13 +20,11 @@ function makeList({ isAtEnd }: { isAtEnd: boolean }) {
   return { list, scrollView, ref: { current: list as never } };
 }
 
-/** The keyboard handler the hook most recently registered. */
 function keyboard() {
   let calls = (useKeyboardHandler as jest.Mock).mock.calls;
   return calls[calls.length - 1][0];
 }
 
-/** Worklet hand-offs to JS are queued as microtasks in the test mocks. */
 async function flush() {
   await act(async () => {
     await Promise.resolve();
@@ -141,8 +138,6 @@ describe("useKeyboardFollowingList", () => {
     rerender({ hasMessages: true, composerHeight: 120 });
     let second = calls[calls.length - 1][1];
 
-    // Reanimated pushes a worklet hash into whatever array it is given, so a
-    // reused array would grow by one every render.
     expect(second).not.toBe(first);
     expect(second).toHaveLength(first.length);
   });

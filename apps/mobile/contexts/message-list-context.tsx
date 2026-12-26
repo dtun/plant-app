@@ -13,7 +13,6 @@ interface MessageListContextValue {
   listData: ListItem[];
   flatListRef: React.RefObject<LegendListRef | null>;
   scrollToBottom: () => void;
-  /** `onLayout` for the typing indicator footer; lands a pending send scroll. */
   handleTypingIndicatorLayout: () => void;
   isGenerating: boolean;
   setIsGenerating: (value: boolean) => void;
@@ -31,10 +30,6 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
   let flatListRef = useRef<LegendListRef>(null);
   let { markAsNew, getAnimationType } = useMessageAnimation();
 
-  // The list follows new content at exactly two moments: opening a chat
-  // (below) and the owner sending. A send scroll waits for the typing
-  // indicator, which arrives with the owner's message, so both land in view.
-  // The plant's reply then replaces the indicator in place without moving.
   let pendingSendScroll = useRef(false);
   let scrollToBottom = useCallback(() => {
     pendingSendScroll.current = true;
@@ -43,16 +38,11 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
   let landSendScroll = useCallback(() => {
     if (!pendingSendScroll.current) return;
     pendingSendScroll.current = false;
-    // LegendList measures its footer in a sibling onLayout and reads that
-    // size in scrollToEnd; wait a frame so it has the indicator's height.
     requestAnimationFrame(() => {
       flatListRef.current?.scrollToEnd({ animated: true });
     });
   }, []);
 
-  // A reply that beats the indicator to layout (an instant failure, such as
-  // no AI configured) still owes the owner their send scroll. React can batch
-  // true and false into one render, so this can't wait for an effect.
   let setGenerating = useCallback(
     (value: boolean) => {
       setIsGenerating(value);
@@ -61,10 +51,6 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
     [landSendScroll]
   );
 
-  // Land at the bottom once when a chat first opens. alignItemsAtEnd only
-  // bottom-aligns content shorter than the viewport, so long chats need this.
-  // The list often isn't laid out on the first data tick, so a single scroll
-  // no-ops — retry across a few frames until it sticks (per the v0 iOS post).
   let didInitialScroll = useRef(false);
   useEffect(() => {
     if (didInitialScroll.current || messages.length === 0) return;
@@ -87,7 +73,6 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
     };
   }, [messages.length]);
 
-  // Build list data with day separators
   let listData: ListItem[] = [];
   let lastTimestamp: number | null = null;
 

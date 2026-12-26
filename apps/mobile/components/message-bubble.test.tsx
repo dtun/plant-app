@@ -53,7 +53,6 @@ test("confirming delete commits messageDeleted event", () => {
   let deleteItem = screen.getByText("Delete").parent?.parent;
   fireEvent(deleteItem!, "touchEnd");
 
-  // Get the destructive button's onPress from the Alert.alert call
   let alertButtons = (Alert.alert as jest.Mock).mock.calls[0][2];
   let deleteButton = alertButtons.find((b: any) => b.style === "destructive");
   deleteButton.onPress();

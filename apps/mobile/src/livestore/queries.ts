@@ -1,15 +1,4 @@
-/**
- * LiveStore Query Factories
- *
- * Centralizes all queryDb calls and their associated schemas.
- * Component files import query factories instead of constructing raw SQL.
- */
-
 import { queryDb, Schema, sql } from "@livestore/livestore";
-
-// ============================================================================
-// Row Schemas
-// ============================================================================
 
 let PlantSchema = Schema.Struct({
   id: Schema.String,
@@ -43,22 +32,10 @@ let PlantWithLastMessageSchema = Schema.Struct({
   lastMessageCreatedAt: Schema.NullOr(Schema.Number),
 });
 
-// ============================================================================
-// Types
-// ============================================================================
-
 export type Plant = typeof PlantSchema.Type;
 export type Message = typeof MessageSchema.Type;
 export type PlantWithLastMessage = typeof PlantWithLastMessageSchema.Type;
 
-// ============================================================================
-// Query Factories
-// ============================================================================
-
-/**
- * Returns all non-deleted named plants joined with their most recent chat message.
- * Sorted by most recent message first, plants with no messages at the bottom.
- */
 export let plantsWithLastMessage$ = queryDb(
   {
     query: sql`
@@ -93,9 +70,6 @@ export let plantsWithLastMessage$ = queryDb(
   { label: "plantsWithLastMessage" }
 );
 
-/**
- * Query factory: single plant by ID (returns array, caller takes first element)
- */
 export function plantById$(plantId: string) {
   return queryDb(
     {
@@ -106,9 +80,6 @@ export function plantById$(plantId: string) {
   );
 }
 
-/**
- * Query factory: chat messages for a plant, ordered chronologically
- */
 export function messagesByPlant$(plantId: string) {
   return queryDb(
     {

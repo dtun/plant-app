@@ -39,7 +39,6 @@ export function createRevenueCatVerifier(options: RevenueCatVerifierOptions): En
     if (response.status >= 500) {
       return "network";
     }
-    // A 401 here is our own secret key being wrong, so it is an error rather than a refusal.
     if (!response.ok) {
       return "error";
     }
@@ -53,7 +52,6 @@ export function createRevenueCatVerifier(options: RevenueCatVerifierOptions): En
     if (!pro) {
       return "not-entitled";
     }
-    // A null expiry is a lifetime unlock.
     if (pro.expires_date === null || Date.parse(pro.expires_date) > Date.now()) {
       return "entitled";
     }
