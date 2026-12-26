@@ -7,7 +7,7 @@ module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
-    ignores: ["dist/*", "**/src/locales/*/messages.js"],
+    ignores: ["dist/*", "**/.expo/**", "**/src/locales/*/messages.js"],
   },
   {
     rules: {
