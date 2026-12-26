@@ -13,6 +13,7 @@ interface MessageListContextValue {
   listData: ListItem[];
   flatListRef: React.RefObject<LegendListRef | null>;
   scrollToBottom: () => void;
+  handleTypingIndicatorLayout: () => void;
   isGenerating: boolean;
   setIsGenerating: (value: boolean) => void;
   markAsNew: (id: string) => void;
@@ -29,13 +30,26 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
   let flatListRef = useRef<LegendListRef>(null);
   let { markAsNew, getAnimationType } = useMessageAnimation();
 
+  let pendingSendScroll = useRef(false);
   let scrollToBottom = useCallback(() => {
-    if (flatListRef.current && messages.length > 0) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
-    }
-  }, [messages.length]);
+    pendingSendScroll.current = true;
+  }, []);
+
+  let landSendScroll = useCallback(() => {
+    if (!pendingSendScroll.current) return;
+    pendingSendScroll.current = false;
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    });
+  }, []);
+
+  let setGenerating = useCallback(
+    (value: boolean) => {
+      setIsGenerating(value);
+      if (!value) landSendScroll();
+    },
+    [landSendScroll]
+  );
 
   let didInitialScroll = useRef(false);
   useEffect(() => {
@@ -77,8 +91,9 @@ export function MessageListProvider({ children }: { children: React.ReactNode })
         listData,
         flatListRef,
         scrollToBottom,
+        handleTypingIndicatorLayout: landSendScroll,
         isGenerating,
-        setIsGenerating,
+        setIsGenerating: setGenerating,
         markAsNew,
         getAnimationType,
       }}
